@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T12:05:43.043Z",
+  "updated": "2026-12-03T12:06:47.511Z",
   "routes": [
     {
       "id": "sluzba",
@@ -7,7 +7,7 @@
       "active": true,
       "events": [],
       "mode": null,
-      "error": "fetch failed"
+      "error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
     }
   ]
 }

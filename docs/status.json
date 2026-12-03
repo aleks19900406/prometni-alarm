@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T12:53:03.532Z",
+  "updated": "2026-12-03T13:11:27.109Z",
   "routes": [
     {
       "id": "sluzba",
@@ -7,30 +7,46 @@
       "active": false,
       "events": [
         {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43249640296051000",
+          "text": "Zastoj: Queuing traffic – 425 Pokopališka Cesta (425) → Cesta Talcev (425) (zamuda ~4 min)",
+          "lat": 46.3591531379,
+          "lon": 15.104141197,
+          "paths": [
+            0
+          ]
+        },
+        {
           "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTR43367942836020000",
           "text": "Zaprta cesta: Closed – Razgledna Ulica (Gasilska Ulica) → Cesta Na Ostrošno (Gasilska Ulica)",
           "lat": 46.2524923889,
-          "lon": 15.2520717297
+          "lon": 15.2520717297,
+          "paths": [
+            0
+          ]
         }
       ],
       "mode": null,
-      "error": null
+      "error": null,
+      "paths": 1
     },
     {
       "id": "rmx7jr5jl",
       "name": "domov",
       "active": true,
-      "events": [],
+      "events": [
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43249640296051000",
+          "text": "Zastoj: Queuing traffic – 425 Pokopališka Cesta (425) → Cesta Talcev (425) (zamuda ~4 min)",
+          "lat": 46.3591531379,
+          "lon": 15.104141197,
+          "paths": [
+            0
+          ]
+        }
+      ],
       "mode": null,
-      "error": null
-    },
-    {
-      "id": "rmx7judbx",
-      "name": "test",
-      "active": true,
-      "events": [],
-      "mode": null,
-      "error": null
+      "error": null,
+      "paths": 1
     }
   ]
 }

@@ -148,6 +148,7 @@ async function fetchSlowTraffic(coords) {
       );
       const f = j.flowSegmentData;
       if (!f || !f.freeFlowSpeed) continue;
+      console.log(`flow ${lat.toFixed(3)},${lon.toFixed(3)} ${f.currentSpeed}/${f.freeFlowSpeed} km/h`);
       if (f.roadClosure || (f.currentSpeed < 0.6 * f.freeFlowSpeed && f.freeFlowSpeed - f.currentSpeed >= 15)) {
         const extra = Math.max(0, Math.round((f.currentTravelTime - f.freeFlowTravelTime) / 60));
         found.push({

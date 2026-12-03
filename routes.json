@@ -31,22 +31,6 @@
       "start": "06:00",
       "end": "17:00",
       "enabled": true
-    },
-    {
-      "id": "rmx7judbx",
-      "name": "test",
-      "from": "Laško, Slovenija",
-      "to": "Litija, Upravna Enota Litija, Slovenija",
-      "days": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
-      "start": "06:00",
-      "end": "17:00",
-      "enabled": true
     }
   ]
 }

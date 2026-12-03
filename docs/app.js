@@ -1,0 +1,98 @@
+const REPO = "aleks19900406/prometni-alarm";
+const DAYS = ["Pon", "Tor", "Sre", "Čet", "Pet", "Sob", "Ned"];
+const $ = (id) => document.getElementById(id);
+let routes = [], sha = null, editing = null;
+
+const token = () => localStorage.getItem("gh_token") || "";
+const api = (path, opts = {}) =>
+  fetch(`https://api.github.com/repos/${REPO}/${path}`, {
+    ...opts,
+    headers: {
+      Accept: "application/vnd.github+json",
+      ...(token() ? { Authorization: `Bearer ${token()}` } : {}),
+      ...(opts.headers || {}),
+    },
+  });
+
+const b64 = (s) => btoa(unescape(encodeURIComponent(s)));
+const unb64 = (s) => decodeURIComponent(escape(atob(s.replace(/\n/g, ""))));
+
+async function load() {
+  const r = await api("contents/routes.json?ref=main&_=" + Date.now());
+  if (!r.ok) { $("msg").textContent = "Ne morem prebrati poti (" + r.status + ")."; return; }
+  const j = await r.json();
+  sha = j.sha;
+  routes = JSON.parse(unb64(j.content)).routes;
+  let status = { routes: [] };
+  try { status = await (await fetch("status.json?_=" + Date.now())).json(); } catch {}
+  render(status);
+}
+
+function render(status) {
+  $("list").innerHTML = "";
+  for (const r of routes) {
+    const s = status.routes.find((x) => x.id === r.id) || {};
+    const div = document.createElement("div");
+    div.className = "card";
+    const days = (r.days || []).map((d) => DAYS[d - 1]).join(", ");
+    const evs = (s.events || []).map((e) => `<div class="ev">${esc(e.text)}</div>`).join("");
+    div.innerHTML = `<h3>${esc(r.name)} ${r.enabled ? "" : "(izklopljeno)"}</h3>
+      <div>${esc(r.from)} → ${esc(r.to)}</div>
+      <div class="muted">${days} ${r.start}–${r.end}</div>
+      ${s.error ? `<div class="warn">Napaka: ${esc(s.error)}</div>` : ""}
+      ${evs || '<div class="ok muted">Ni znanih zastojev ali nesreč.</div>'}
+      <button class="sec" data-id="${r.id}">Uredi</button>`;
+    div.querySelector("button").onclick = () => openRoute(r);
+    $("list").appendChild(div);
+  }
+  if (!routes.length) $("list").innerHTML = '<p class="muted">Ni poti. Dodaj prvo.</p>';
+}
+
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function openRoute(r) {
+  editing = r;
+  const x = r || { name: "", from: "", to: "", days: [1, 2, 3, 4, 5], start: "06:00", end: "17:00", enabled: true, keywords: [] };
+  $("rName").value = x.name; $("rFrom").value = x.from; $("rTo").value = x.to;
+  $("rStart").value = x.start; $("rEnd").value = x.end;
+  $("rKeys").value = (x.keywords || []).join(", ");
+  $("rEnabled").checked = x.enabled;
+  $("rDays").innerHTML = DAYS.map((d, i) =>
+    `<label><input type="checkbox" value="${i + 1}" ${x.days.includes(i + 1) ? "checked" : ""}> ${d}</label>`).join("");
+  $("rDel").style.display = r ? "" : "none";
+  $("routeDlg").showModal();
+}
+
+async function save(newRoutes) {
+  if (!token()) { $("msg").textContent = "Najprej vnesi GitHub token v Nastavitvah."; return; }
+  const r = await api("contents/routes.json", {
+    method: "PUT",
+    body: JSON.stringify({
+      message: "Posodobitev poti",
+      content: b64(JSON.stringify({ routes: newRoutes }, null, 2) + "\n"),
+      sha, branch: "main",
+    }),
+  });
+  $("msg").textContent = r.ok ? "Shranjeno." : "Napaka pri shranjevanju (" + r.status + ").";
+  await load();
+}
+
+$("add").onclick = () => openRoute(null);
+$("rCancel").onclick = () => $("routeDlg").close();
+$("routeForm").onsubmit = () => {
+  const days = [...$("rDays").querySelectorAll("input:checked")].map((i) => Number(i.value));
+  const obj = {
+    id: editing?.id || "r" + Date.now().toString(36),
+    name: $("rName").value.trim(), from: $("rFrom").value.trim(), to: $("rTo").value.trim(),
+    days, start: $("rStart").value, end: $("rEnd").value, enabled: $("rEnabled").checked,
+    keywords: $("rKeys").value.split(",").map((s) => s.trim()).filter(Boolean),
+  };
+  save(editing ? routes.map((r) => (r.id === editing.id ? obj : r)) : [...routes, obj]);
+};
+$("rDel").onclick = () => { $("routeDlg").close(); if (confirm("Izbrišem pot?")) save(routes.filter((r) => r.id !== editing.id)); };
+$("settings").onclick = () => { $("sToken").value = token(); $("setDlg").showModal(); };
+$("sClose").onclick = () => $("setDlg").close();
+$("setDlg").querySelector("form").onsubmit = () => { localStorage.setItem("gh_token", $("sToken").value.trim()); load(); };
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+load();

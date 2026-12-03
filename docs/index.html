@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b5fff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>Prometni alarm</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#f4f6fa;color:#1b1f27}
+  header{background:#0b5fff;color:#fff;padding:14px 16px;font-size:20px;font-weight:600}
+  main{max-width:640px;margin:0 auto;padding:12px}
+  .card{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0002}
+  .card h3{margin:0 0 4px}
+  .muted{color:#667;font-size:14px}
+  .ok{color:#0a7a2f}.warn{color:#b3261e}
+  .ev{background:#fff3e0;border-left:4px solid #f57c00;padding:8px;margin:6px 0;border-radius:4px;font-size:14px}
+  label{display:block;margin:8px 0 2px;font-size:14px}
+  input[type=text],input[type=time],input[type=password]{width:100%;padding:9px;border:1px solid #ccd;border-radius:8px;box-sizing:border-box;font-size:16px}
+  .days label{display:inline-block;margin-right:8px}
+  button{background:#0b5fff;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;margin:8px 6px 0 0}
+  button.sec{background:#e3e7ef;color:#1b1f27}
+  button.del{background:#b3261e}
+  dialog{border:0;border-radius:12px;width:min(92vw,520px)}
+</style>
+</head>
+<body>
+<header>🚗 Prometni alarm</header>
+<main>
+  <div id="list"></div>
+  <button id="add">+ Nova pot</button>
+  <button class="sec" id="settings">Nastavitve</button>
+  <p class="muted" id="msg"></p>
+</main>
+
+<dialog id="routeDlg"><form method="dialog" id="routeForm">
+  <h3>Pot</h3>
+  <label>Ime (npr. Služba, Domov, Izlet)</label><input type="text" id="rName" required>
+  <label>Od</label><input type="text" id="rFrom" required placeholder="Laško">
+  <label>Do</label><input type="text" id="rTo" required placeholder="Velenje">
+  <label>Dnevi</label>
+  <div class="days" id="rDays"></div>
+  <label>Od ure</label><input type="time" id="rStart" value="06:00">
+  <label>Do ure</label><input type="time" id="rEnd" value="17:00">
+  <label>Dodatne ključne besede (neobvezno, vejica loči; za način brez koordinat npr. A1, Šentrupert)</label>
+  <input type="text" id="rKeys">
+  <label><input type="checkbox" id="rEnabled" checked> Vklopljeno</label>
+  <button type="submit" id="rSave">Shrani</button>
+  <button type="button" class="sec" id="rCancel">Prekliči</button>
+  <button type="button" class="del" id="rDel">Izbriši</button>
+</form></dialog>
+
+<dialog id="setDlg"><form method="dialog">
+  <h3>Nastavitve</h3>
+  <p class="muted">Obvestila: v telefon namesti aplikacijo <b>ntfy</b> in se naroči na svojo skrivno temo (secret NTFY_TOPIC v GitHub repoju).</p>
+  <label>GitHub token (fine-grained, samo ta repo, Contents: Read and write)</label>
+  <input type="password" id="sToken">
+  <button type="submit" id="sSave">Shrani</button>
+  <button type="button" class="sec" id="sClose">Zapri</button>
+</form></dialog>
+<script src="app.js"></script>
+</body>
+</html>

@@ -55,7 +55,6 @@ function openRoute(r) {
   const x = r || { name: "", from: "", to: "", days: [1, 2, 3, 4, 5], start: "06:00", end: "17:00", enabled: true, keywords: [] };
   $("rName").value = x.name; $("rFrom").value = x.from; $("rTo").value = x.to;
   $("rStart").value = x.start; $("rEnd").value = x.end;
-  $("rKeys").value = (x.keywords || []).join(", ");
   $("rEnabled").checked = x.enabled;
   $("rDays").innerHTML = DAYS.map((d, i) =>
     `<label><input type="checkbox" value="${i + 1}" ${x.days.includes(i + 1) ? "checked" : ""}> ${d}</label>`).join("");
@@ -85,7 +84,6 @@ $("routeForm").onsubmit = () => {
     id: editing?.id || "r" + Date.now().toString(36),
     name: $("rName").value.trim(), from: $("rFrom").value.trim(), to: $("rTo").value.trim(),
     days, start: $("rStart").value, end: $("rEnd").value, enabled: $("rEnabled").checked,
-    keywords: $("rKeys").value.split(",").map((s) => s.trim()).filter(Boolean),
   };
   save(editing ? routes.map((r) => (r.id === editing.id ? obj : r)) : [...routes, obj]);
 };

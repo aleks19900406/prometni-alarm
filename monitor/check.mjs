@@ -4,8 +4,7 @@ const TZ = "Europe/Ljubljana";
 const BUFFER_M = Number(process.env.BUFFER_M || 1500);
 const FORCE = process.env.FORCE === "1";
 const NTFY_TOPIC = process.env.NTFY_TOPIC;
-const NAP_USER = process.env.NAP_USER;
-const NAP_PASS = process.env.NAP_PASS;
+const TOMTOM_KEY = process.env.TOMTOM_KEY;
 const UA = "prometni-alarm/1.0 (github.com/aleks19900406/prometni-alarm)";
 
 const readJson = (f, d) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : d);
@@ -84,39 +83,48 @@ function geomPoints(g) {
   return [];
 }
 
-// Uradni feed (zahteva brezplačen NAP račun): koordinate -> natančno ujemanje s potjo.
-async function fetchGeoEvents() {
-  const auth = Buffer.from(`${NAP_USER}:${NAP_PASS}`).toString("base64");
-  const j = await getJson(
-    "https://www.promet.si/dc/b2b.dogodki.json?language=sl_SI&eventtype=all&roadtype=all",
-    { headers: { Authorization: `Basic ${auth}` } }
-  );
-  return (j.features || []).map((f, i) => {
-    const p = f.properties || {};
-    const text = [p.opis, p.cesta].filter(Boolean).join(" – ") || JSON.stringify(p).slice(0, 200);
-    return { id: String(p.id ?? p.Id ?? `${text}`.slice(0, 80) + i), text, points: geomPoints(f.geometry) };
-  });
+const CATEGORY = {
+  0: "Neznano", 1: "Nesreča", 2: "Megla", 3: "Nevarne razmere", 4: "Dež", 5: "Poledica",
+  6: "Zastoj", 7: "Zaprt pas", 8: "Zaprta cesta", 9: "Dela na cesti", 10: "Veter", 11: "Poplava", 14: "Pokvarjeno vozilo",
+};
+
+// Pot razdelimo na kose, da je bbox posameznega TomTom klica majhen.
+function bboxChunks(coords, maxSpan = 0.4, pad = 0.01) {
+  const chunks = [];
+  let cur = null;
+  for (const [x, y] of coords) {
+    if (cur && Math.max(x, cur[2]) - Math.min(x, cur[0]) <= maxSpan && Math.max(y, cur[3]) - Math.min(y, cur[1]) <= maxSpan) {
+      cur = [Math.min(x, cur[0]), Math.min(y, cur[1]), Math.max(x, cur[2]), Math.max(y, cur[3])];
+    } else {
+      if (cur) chunks.push(cur);
+      cur = [x, y, x, y];
+    }
+  }
+  if (cur) chunks.push(cur);
+  return chunks.map(([a, b, c, d]) => [a - pad, b - pad, c + pad, d + pad]);
 }
 
-// Javni Atom feed brez koordinat: ujemanje po imenih krajev iz poti.
-async function fetchTextEvents() {
-  const res = await fetch("https://www.promet.si/dc/PROMET.ROADEVENTS.PP.RSS.SL", {
-    headers: { "User-Agent": UA },
-  });
-  if (!res.ok) throw new Error(`Atom feed ${res.status}`);
-  const xml = await res.text();
-  const strip = (s = "") =>
-    s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
-  const entries = [...xml.matchAll(/<(entry|item)\b[\s\S]*?<\/\1>/g)].map((m) => m[0]);
-  return entries.map((e, i) => {
-    const title = strip(e.match(/<title[^>]*>([\s\S]*?)<\/title>/)?.[1]);
-    const body = strip(e.match(/<(?:summary|content|description)[^>]*>([\s\S]*?)<\/(?:summary|content|description)>/)?.[1]);
-    const id = strip(e.match(/<(?:id|guid)[^>]*>([\s\S]*?)<\/(?:id|guid)>/)?.[1]) || `${title}${i}`;
-    return { id, text: [title, body].filter(Boolean).join(": "), points: null };
-  });
+// TomTom Traffic Incidents: dogodki v okolici poti, nato natančen filter po razdalji.
+async function fetchIncidents(coords) {
+  const fields = "{incidents{geometry{type,coordinates},properties{id,iconCategory,magnitudeOfDelay,events{description,iconCategory},from,to,delay,roadNumbers}}}";
+  const found = new Map();
+  for (const bb of bboxChunks(coords)) {
+    const url = `https://api.tomtom.com/traffic/services/5/incidentDetails?key=${TOMTOM_KEY}&bbox=${bb.map((n) => n.toFixed(5)).join(",")}&fields=${encodeURIComponent(fields)}&language=sl-SI&timeValidityFilter=present`;
+    const j = await getJson(url);
+    for (const i of j.incidents || []) {
+      const p = i.properties || {};
+      if (p.magnitudeOfDelay === 0) continue;
+      const pts = geomPoints(i.geometry);
+      if (!pts.length || !pts.some((pt) => distToLineM(pt, coords) <= BUFFER_M)) continue;
+      const cat = CATEGORY[p.iconCategory] || "Dogodek";
+      const desc = (p.events || []).map((e) => e.description).filter(Boolean).join(", ");
+      const place = [p.roadNumbers?.join("/"), p.from && p.to ? `${p.from} → ${p.to}` : p.from].filter(Boolean).join(" ");
+      const delay = p.delay > 60 ? ` (zamuda ~${Math.round(p.delay / 60)} min)` : "";
+      found.set(p.id, { id: p.id, text: `${cat}${desc && desc !== cat ? ": " + desc : ""}${place ? " – " + place : ""}${delay}` });
+    }
+  }
+  return [...found.values()];
 }
-
-const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 async function notify(route, ev) {
   if (!NTFY_TOPIC) return console.log("NTFY_TOPIC ni nastavljen, preskakujem obvestilo");
@@ -134,7 +142,6 @@ async function notify(route, ev) {
   if (!res.ok) console.log("ntfy napaka", res.status);
 }
 
-let geoEvents = null, textEvents = null, feedError = null;
 const results = [];
 
 for (const r of routes) {
@@ -146,18 +153,9 @@ for (const r of routes) {
   }
   const out = { id: r.id, name: r.name, active, events: [], mode: null, error: null };
   try {
-    let matched;
-    if (NAP_USER && NAP_PASS) {
-      geoEvents ??= await fetchGeoEvents();
-      const { coords } = await routeGeometry(r);
-      out.mode = "geo";
-      matched = geoEvents.filter((e) => e.points.some((p) => distToLineM(p, coords) <= BUFFER_M));
-    } else {
-      textEvents ??= await fetchTextEvents();
-      out.mode = "text";
-      const keys = [r.from, r.to, ...(r.keywords || [])].map(norm);
-      matched = textEvents.filter((e) => keys.some((k) => k && norm(e.text).includes(k)));
-    }
+    if (!TOMTOM_KEY) throw new Error("Manjka secret TOMTOM_KEY");
+    const { coords } = await routeGeometry(r);
+    const matched = await fetchIncidents(coords);
     out.events = matched.map((e) => ({ id: e.id, text: e.text }));
     const seen = (state[r.id] ??= {});
     for (const e of matched) {

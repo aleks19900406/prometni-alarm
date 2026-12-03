@@ -24,8 +24,7 @@ jobs:
       - name: Preveri promet
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          NAP_USER: ${{ secrets.NAP_USER }}
-          NAP_PASS: ${{ secrets.NAP_PASS }}
+          TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
           FORCE: ${{ inputs.force && '1' || '0' }}
         run: node monitor/check.mjs
       - name: Shrani stanje

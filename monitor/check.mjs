@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const TZ = "Europe/Ljubljana";
-const BUFFER_M = Number(process.env.BUFFER_M || 1500);
+const BUFFER_M = Number(process.env.BUFFER_M || 200);
 const FORCE = process.env.FORCE === "1";
 const NTFY_TOPIC = process.env.NTFY_TOPIC;
 const TOMTOM_KEY = process.env.TOMTOM_KEY;

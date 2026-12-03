@@ -170,7 +170,7 @@ for (const r of routes) {
     const ids = new Set(matched.map((e) => e.id));
     for (const k of Object.keys(seen)) if (!ids.has(k)) delete seen[k];
   } catch (err) {
-    out.error = String(err.message || err);
+    out.error = String(err.message || err) + (err.cause ? ` (${err.cause.code || err.cause.message})` : "");
     console.error(`[${r.name}]`, out.error);
   }
   results.push(out);

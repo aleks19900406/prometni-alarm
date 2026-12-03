@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T12:46:00.770Z",
+  "updated": "2026-12-03T12:53:03.532Z",
   "routes": [
     {
       "id": "sluzba",
@@ -19,6 +19,14 @@
     {
       "id": "rmx7jr5jl",
       "name": "domov",
+      "active": true,
+      "events": [],
+      "mode": null,
+      "error": null
+    },
+    {
+      "id": "rmx7judbx",
+      "name": "test",
       "active": true,
       "events": [],
       "mode": null,

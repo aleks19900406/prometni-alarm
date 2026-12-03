@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T12:06:47.511Z",
+  "updated": "2026-12-03T12:24:49.833Z",
   "routes": [
     {
       "id": "sluzba",
@@ -7,7 +7,7 @@
       "active": true,
       "events": [],
       "mode": null,
-      "error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+      "error": "400 https://api.tomtom.com/traffic/services/5/incidentDetails?key=RwfMd7JMlHPaYA4bUUQRS5XicEb0V4vN&bbox=15.10309,46.11786,15.30120,46.36996&fields=%7Bincidents%7Bgeometry%7Btype%2Ccoordinates%7D%2Cproperties%7Bid%2CiconCategory%2CmagnitudeOfDelay%2Cevents%7Bdescription%2CiconCategory%7D%2Cfrom%2Cto%2Cdelay%2CroadNumbers%7D%7D%7D&language=sl-SI&timeValidityFilter=present"
     }
   ]
 }

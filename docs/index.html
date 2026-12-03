@@ -50,6 +50,10 @@
   <button type="button" class="del" id="rDel">Izbriši</button>
 </form></dialog>
 
+<dialog id="mapDlg"><div style="display:flex;justify-content:space-between;align-items:center"><b id="mapTitle"></b><button class="sec" id="mapClose" style="margin:0">Zapri</button></div>
+  <div id="map" style="height:60vh;margin-top:8px;border-radius:8px"></div>
+  <p class="muted" id="mapInfo"></p></dialog>
+
 <dialog id="setDlg"><form method="dialog">
   <h3>Nastavitve</h3>
   <p class="muted">Obvestila: v telefon namesti aplikacijo <b>ntfy</b> in se naroči na svojo skrivno temo (secret NTFY_TOPIC v GitHub repoju).</p>
@@ -58,6 +62,8 @@
   <button type="submit" id="sSave">Shrani</button>
   <button type="button" class="sec" id="sClose">Zapri</button>
 </form></dialog>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

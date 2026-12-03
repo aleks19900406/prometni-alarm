@@ -43,8 +43,10 @@ function render(status) {
       <div class="muted">${days} ${r.start}–${r.end}</div>
       ${s.error ? `<div class="warn">Napaka: ${esc(s.error)}</div>` : ""}
       ${evs || '<div class="ok muted">Ni znanih zastojev ali nesreč.</div>'}
-      <button class="sec" data-id="${r.id}">Uredi</button>`;
+      <button class="sec" data-id="${r.id}">Uredi</button>
+      <button class="sec map">🗺 Prikaži pot</button>`;
     div.querySelector("button").onclick = () => openRoute(r);
+    div.querySelector("button.map").onclick = () => showMap(r, s);
     $("list").appendChild(div);
   }
   if (!routes.length) $("list").innerHTML = '<p class="muted">Ni poti. Dodaj prvo.</p>';
@@ -77,6 +79,40 @@ async function save(newRoutes) {
   $("msg").textContent = r.ok ? "Shranjeno." : "Napaka pri shranjevanju (" + r.status + ").";
   await load();
 }
+
+let map;
+async function geocode(q) {
+  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+  const j = await r.json();
+  if (!j[0]) throw new Error("Kraj ni najden: " + q);
+  return [Number(j[0].lon), Number(j[0].lat)];
+}
+
+async function showMap(r, s) {
+  $("mapTitle").textContent = `${r.name}: ${r.from} → ${r.to}`;
+  $("mapInfo").textContent = "Nalagam pot …";
+  $("mapDlg").showModal();
+  if (map) map.remove();
+  map = L.map("map");
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+  try {
+    const a = await geocode(r.from);
+    const b = await geocode(r.to);
+    const j = await (await fetch(`https://router.project-osrm.org/route/v1/driving/${a.join(",")};${b.join(",")}?overview=full&geometries=geojson`)).json();
+    const route = j.routes[0];
+    const line = L.geoJSON(route.geometry, { style: { color: "#0b5fff", weight: 5 } }).addTo(map);
+    map.fitBounds(line.getBounds(), { padding: [20, 20] });
+    L.marker([a[1], a[0]]).addTo(map).bindPopup("Začetek");
+    L.marker([b[1], b[0]]).addTo(map).bindPopup("Cilj");
+    for (const e of s.events || []) {
+      if (e.lat != null) L.circleMarker([e.lat, e.lon], { color: "#d32f2f", radius: 9 }).addTo(map).bindPopup(esc(e.text));
+    }
+    $("mapInfo").textContent = `Pot: ${(route.distance / 1000).toFixed(1)} km, ~${Math.round(route.duration / 60)} min. Rdeče pike so zastoji in nesreče.`;
+  } catch (e) {
+    $("mapInfo").textContent = "Napaka: " + e.message;
+  }
+}
+$("mapClose").onclick = () => $("mapDlg").close();
 
 let timer;
 function suggest(input) {

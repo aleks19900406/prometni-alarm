@@ -127,6 +127,39 @@ async function fetchIncidents(coords) {
   return [...found.values()];
 }
 
+function samplePoints(coords, stepM = 10000) {
+  const pts = [coords[0]];
+  let acc = 0;
+  for (let i = 1; i < coords.length; i++) {
+    const kx = 111320 * Math.cos((coords[i][1] * Math.PI) / 180);
+    acc += Math.hypot((coords[i][0] - coords[i - 1][0]) * kx, (coords[i][1] - coords[i - 1][1]) * 110540);
+    if (acc >= stepM) { pts.push(coords[i]); acc = 0; }
+  }
+  return pts;
+}
+
+// Pretok prometa (kot rdeče črte na Googlu): hitrost vs. prosta hitrost na vzorčnih točkah poti.
+async function fetchSlowTraffic(coords) {
+  const found = [];
+  for (const [lon, lat] of samplePoints(coords)) {
+    try {
+      const j = await getJson(
+        `https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json?key=${TOMTOM_KEY}&point=${lat},${lon}`
+      );
+      const f = j.flowSegmentData;
+      if (!f || !f.freeFlowSpeed) continue;
+      if (f.roadClosure || (f.currentSpeed < 0.6 * f.freeFlowSpeed && f.freeFlowSpeed - f.currentSpeed >= 15)) {
+        const extra = Math.max(0, Math.round((f.currentTravelTime - f.freeFlowTravelTime) / 60));
+        found.push({
+          id: `flow-${lat.toFixed(2)},${lon.toFixed(2)}`, lat, lon,
+          text: f.roadClosure ? "Zaprta cesta (pretok)" : `Počasen promet: ${Math.round(f.currentSpeed)} km/h namesto ${Math.round(f.freeFlowSpeed)} km/h${extra ? ` (zamuda ~${extra} min)` : ""}`,
+        });
+      }
+    } catch (e) { console.log("flow napaka", String(e.message).slice(0, 80)); }
+  }
+  return found;
+}
+
 const mapUrl = (e) => `https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lon}`;
 
 async function notify(route, ev) {
@@ -159,7 +192,7 @@ for (const r of routes) {
   try {
     if (!TOMTOM_KEY) throw new Error("Manjka secret TOMTOM_KEY");
     const { coords } = await routeGeometry(r);
-    const matched = await fetchIncidents(coords);
+    const matched = [...(await fetchIncidents(coords)), ...(await fetchSlowTraffic(coords))];
     out.events = matched.map((e) => ({ id: e.id, text: e.text, lat: e.lat, lon: e.lon }));
     const seen = (state[r.id] ??= {});
     for (const e of matched) {

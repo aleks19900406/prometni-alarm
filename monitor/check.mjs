@@ -120,11 +120,14 @@ async function fetchIncidents(coords) {
       const desc = (p.events || []).map((e) => e.description).filter(Boolean).join(", ");
       const place = [p.roadNumbers?.join("/"), p.from && p.to ? `${p.from} → ${p.to}` : p.from].filter(Boolean).join(" ");
       const delay = p.delay > 60 ? ` (zamuda ~${Math.round(p.delay / 60)} min)` : "";
-      found.set(p.id, { id: p.id, text: `${cat}${desc && desc !== cat ? ": " + desc : ""}${place ? " – " + place : ""}${delay}` });
+      const near = pts.reduce((a, b) => (distToLineM(b, coords) < distToLineM(a, coords) ? b : a));
+      found.set(p.id, { id: p.id, lon: near[0], lat: near[1], text: `${cat}${desc && desc !== cat ? ": " + desc : ""}${place ? " – " + place : ""}${delay}` });
     }
   }
   return [...found.values()];
 }
+
+const mapUrl = (e) => `https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lon}`;
 
 async function notify(route, ev) {
   if (!NTFY_TOPIC) return console.log("NTFY_TOPIC ni nastavljen, preskakujem obvestilo");
@@ -136,6 +139,7 @@ async function notify(route, ev) {
       title: `⚠️ ${route.name}: ${route.from} → ${route.to}`,
       message: ev.text.slice(0, 900),
       priority: 4,
+      click: mapUrl(ev),
       tags: ["warning", "car"],
     }),
   });
@@ -156,7 +160,7 @@ for (const r of routes) {
     if (!TOMTOM_KEY) throw new Error("Manjka secret TOMTOM_KEY");
     const { coords } = await routeGeometry(r);
     const matched = await fetchIncidents(coords);
-    out.events = matched.map((e) => ({ id: e.id, text: e.text }));
+    out.events = matched.map((e) => ({ id: e.id, text: e.text, lat: e.lat, lon: e.lon }));
     const seen = (state[r.id] ??= {});
     for (const e of matched) {
       if (!seen[e.id]) {

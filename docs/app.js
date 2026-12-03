@@ -35,7 +35,9 @@ function render(status) {
     const div = document.createElement("div");
     div.className = "card";
     const days = (r.days || []).map((d) => DAYS[d - 1]).join(", ");
-    const evs = (s.events || []).map((e) => `<div class="ev">${esc(e.text)}</div>`).join("");
+    const evs = (s.events || []).map((e) => e.lat != null
+      ? `<a class="ev" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lon}">${esc(e.text)} <b>📍 Zemljevid</b></a>`
+      : `<div class="ev">${esc(e.text)}</div>`).join("");
     div.innerHTML = `<h3>${esc(r.name)} ${r.enabled ? "" : "(izklopljeno)"}</h3>
       <div>${esc(r.from)} → ${esc(r.to)}</div>
       <div class="muted">${days} ${r.start}–${r.end}</div>

@@ -1,20 +1,26 @@
 {
-  "updated": "2026-12-03T12:26:16.624Z",
+  "updated": "2026-12-03T12:46:00.770Z",
   "routes": [
     {
       "id": "sluzba",
       "name": "Služba",
-      "active": true,
+      "active": false,
       "events": [
         {
-          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43252525704027000",
-          "text": "Zastoj: Queuing traffic – 425 Velenje (425) → Cesta Talcev (425) (zamuda ~2 min)"
-        },
-        {
           "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTR43367942836020000",
-          "text": "Zaprta cesta: Closed – Razgledna Ulica (Gasilska Ulica) → Cesta Na Ostrošno (Gasilska Ulica)"
+          "text": "Zaprta cesta: Closed – Razgledna Ulica (Gasilska Ulica) → Cesta Na Ostrošno (Gasilska Ulica)",
+          "lat": 46.2524923889,
+          "lon": 15.2520717297
         }
       ],
+      "mode": null,
+      "error": null
+    },
+    {
+      "id": "rmx7jr5jl",
+      "name": "domov",
+      "active": true,
+      "events": [],
       "mode": null,
       "error": null
     }

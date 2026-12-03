@@ -228,19 +228,31 @@ const results = [];
 const prevPaths = readJson("docs/paths.json", {});
 const pathsOut = {};
 
+async function storePaths(r) {
+  const g = await routeGeometry(r);
+  const step = (c) => c.filter((_, i) => i % Math.max(1, Math.ceil(c.length / 400)) === 0 || i === c.length - 1);
+  pathsOut[r.id] = {
+    key: `${r.from}|${r.to}`, from: g.from, to: g.to, info: g.info,
+    alts: g.alts.map((c) => step(c).map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)])),
+  };
+  return g;
+}
+
 for (const r of routes) {
   const active = isActive(r);
   if (!active && !FORCE) {
     const old = prevStatus.routes.find((x) => x.id === r.id);
     results.push({ ...(old || { id: r.id, events: [] }), id: r.id, name: r.name, active: false });
+    const key = `${r.from}|${r.to}`;
+    if (prevPaths[r.id]?.key !== key) {
+      try { await storePaths(r); } catch (e) { console.log("pot ni shranjena:", e.message); }
+    }
     continue;
   }
   const out = { id: r.id, name: r.name, active, events: [], mode: null, error: null };
   try {
     if (!TOMTOM_KEY) throw new Error("Manjka secret TOMTOM_KEY");
-    const { alts, info, from, to } = await routeGeometry(r);
-    const step = (c) => c.filter((_, i) => i % Math.max(1, Math.ceil(c.length / 400)) === 0 || i === c.length - 1);
-    pathsOut[r.id] = { from, to, info, alts: alts.map((c) => step(c).map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)])) };
+    const { alts } = await storePaths(r);
     const matched = [...(await fetchIncidents(alts)), ...(await fetchSlowTraffic(alts))];
     for (const e of matched) e.text = pathLabel(e.paths, alts.length) + e.text;
     out.paths = alts.length;

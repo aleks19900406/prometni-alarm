@@ -1,5 +1,7 @@
 name: monitor
 on:
+  push:
+    paths: ["routes.json"]
   schedule:
     - cron: "*/10 4-16 * * 1-5"
   workflow_dispatch:
@@ -25,7 +27,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
-          FORCE: ${{ inputs.force && '1' || '0' }}
+          FORCE: ${{ (inputs.force || github.event_name == 'push') && '1' || '0' }}
         run: node monitor/check.mjs
       - name: Shrani stanje
         run: |

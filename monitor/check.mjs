@@ -33,7 +33,7 @@ function isActive(r) {
 
 async function getJson(url, opts = {}) {
   const res = await fetch(url, { ...opts, headers: { "User-Agent": UA, ...(opts.headers || {}) } });
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  if (!res.ok) throw new Error(`${res.status} ${url.replace(/key=[^&]+/, "key=***")}`);
   return res.json();
 }
 
@@ -109,11 +109,11 @@ async function fetchIncidents(coords) {
   const fields = "{incidents{geometry{type,coordinates},properties{id,iconCategory,magnitudeOfDelay,events{description,iconCategory},from,to,delay,roadNumbers}}}";
   const found = new Map();
   for (const bb of bboxChunks(coords)) {
-    const url = `https://api.tomtom.com/traffic/services/5/incidentDetails?key=${TOMTOM_KEY}&bbox=${bb.map((n) => n.toFixed(5)).join(",")}&fields=${encodeURIComponent(fields)}&language=sl-SI&timeValidityFilter=present`;
+    const url = `https://api.tomtom.com/traffic/services/5/incidentDetails?key=${TOMTOM_KEY}&bbox=${bb.map((n) => n.toFixed(5)).join(",")}&fields=${encodeURIComponent(fields)}&language=en-GB&timeValidityFilter=present`;
     const j = await getJson(url);
     for (const i of j.incidents || []) {
       const p = i.properties || {};
-      if (p.magnitudeOfDelay === 0) continue;
+      if (p.magnitudeOfDelay === 0 && ![1, 6, 7, 8].includes(p.iconCategory)) continue;
       const pts = geomPoints(i.geometry);
       if (!pts.length || !pts.some((pt) => distToLineM(pt, coords) <= BUFFER_M)) continue;
       const cat = CATEGORY[p.iconCategory] || "Dogodek";

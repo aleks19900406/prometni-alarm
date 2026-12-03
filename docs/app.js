@@ -98,16 +98,24 @@ async function showMap(r, s) {
   try {
     const a = await geocode(r.from);
     const b = await geocode(r.to);
-    const j = await (await fetch(`https://router.project-osrm.org/route/v1/driving/${a.join(",")};${b.join(",")}?overview=full&geometries=geojson`)).json();
-    const route = j.routes[0];
-    const line = L.geoJSON(route.geometry, { style: { color: "#0b5fff", weight: 5 } }).addTo(map);
-    map.fitBounds(line.getBounds(), { padding: [20, 20] });
+    const j = await (await fetch(`https://router.project-osrm.org/route/v1/driving/${a.join(",")};${b.join(",")}?overview=full&geometries=geojson&alternatives=3`)).json();
+    const alts = j.routes.slice(0, 3);
+    const colors = ["#0b5fff", "#2e7d32", "#8e24aa"];
+    const group = L.featureGroup().addTo(map);
+    [...alts].reverse().forEach((rt, ri) => {
+      const i = alts.length - 1 - ri;
+      L.geoJSON(rt.geometry, { style: { color: colors[i], weight: i === 0 ? 6 : 4, opacity: 0.85 } }).addTo(group).bindPopup(`Pot ${i + 1}`);
+    });
+    map.fitBounds(group.getBounds(), { padding: [20, 20] });
     L.marker([a[1], a[0]]).addTo(map).bindPopup("Začetek");
     L.marker([b[1], b[0]]).addTo(map).bindPopup("Cilj");
     for (const e of s.events || []) {
       if (e.lat != null) L.circleMarker([e.lat, e.lon], { color: "#d32f2f", radius: 9 }).addTo(map).bindPopup(esc(e.text));
     }
-    $("mapInfo").textContent = `Pot: ${(route.distance / 1000).toFixed(1)} km, ~${Math.round(route.duration / 60)} min. Rdeče pike so zastoji in nesreče.`;
+    const names = ["modra", "zelena", "vijolična"];
+    $("mapInfo").innerHTML = alts.map((rt, i) =>
+      `<span style="color:${colors[i]}">●</span> Pot ${i + 1} (${names[i]}): ${(rt.distance / 1000).toFixed(1)} km, ~${Math.round(rt.duration / 60)} min`).join("<br>") +
+      "<br>Vse poti so pod nadzorom. Rdeče pike so zastoji in nesreče.";
   } catch (e) {
     $("mapInfo").textContent = "Napaka: " + e.message;
   }

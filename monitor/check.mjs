@@ -46,17 +46,17 @@ async function geocode(q) {
 }
 
 async function routeGeometry(r) {
-  const key = `${r.from}|${r.to}`;
+  const key = `alt3:${r.from}|${r.to}`;
   if (cache[key]) return cache[key];
   const a = await geocode(r.from);
   await new Promise((s) => setTimeout(s, 1100));
   const b = await geocode(r.to);
   const j = await getJson(
-    `https://router.project-osrm.org/route/v1/driving/${a.join(",")};${b.join(",")}?overview=full&geometries=geojson`
+    `https://router.project-osrm.org/route/v1/driving/${a.join(",")};${b.join(",")}?overview=full&geometries=geojson&alternatives=3`
   );
-  const coords = j.routes?.[0]?.geometry?.coordinates;
-  if (!coords) throw new Error("Pot ni najdena");
-  cache[key] = { coords, from: a, to: b };
+  const alts = (j.routes || []).slice(0, 3).map((x) => x.geometry.coordinates);
+  if (!alts.length) throw new Error("Pot ni najdena");
+  cache[key] = { alts, from: a, to: b };
   return cache[key];
 }
 
@@ -105,26 +105,40 @@ function bboxChunks(coords, maxSpan = 0.4, pad = 0.01) {
 }
 
 // TomTom Traffic Incidents: dogodki v okolici poti, nato natančen filter po razdalji.
-async function fetchIncidents(coords) {
+const bboxCache = new Map();
+const flowCache = new Map();
+const pathLabel = (paths, n) => (n > 1 ? `[Pot ${paths.map((i) => i + 1).join(",")}] ` : "");
+
+async function fetchIncidents(alts) {
   const fields = "{incidents{geometry{type,coordinates},properties{id,iconCategory,magnitudeOfDelay,events{description,iconCategory},from,to,delay,roadNumbers}}}";
-  const found = new Map();
-  for (const bb of bboxChunks(coords)) {
-    const url = `https://api.tomtom.com/traffic/services/5/incidentDetails?key=${TOMTOM_KEY}&bbox=${bb.map((n) => n.toFixed(5)).join(",")}&fields=${encodeURIComponent(fields)}&language=en-GB&timeValidityFilter=present`;
-    const j = await getJson(url);
-    for (const i of j.incidents || []) {
-      const p = i.properties || {};
-      if (p.magnitudeOfDelay === 0 && ![1, 6, 7, 8].includes(p.iconCategory)) continue;
-      const pts = geomPoints(i.geometry);
-      if (!pts.length || !pts.some((pt) => distToLineM(pt, coords) <= BUFFER_M)) continue;
-      const cat = CATEGORY[p.iconCategory] || "Dogodek";
-      const desc = (p.events || []).map((e) => e.description).filter(Boolean).join(", ");
-      const place = [p.roadNumbers?.join("/"), p.from && p.to ? `${p.from} → ${p.to}` : p.from].filter(Boolean).join(" ");
-      const delay = p.delay > 60 ? ` (zamuda ~${Math.round(p.delay / 60)} min)` : "";
-      const near = pts.reduce((a, b) => (distToLineM(b, coords) < distToLineM(a, coords) ? b : a));
-      found.set(p.id, { id: p.id, lon: near[0], lat: near[1], text: `${cat}${desc && desc !== cat ? ": " + desc : ""}${place ? " – " + place : ""}${delay}` });
+  const raw = new Map();
+  for (const coords of alts) {
+    for (const bb of bboxChunks(coords)) {
+      const k = bb.map((n) => n.toFixed(4)).join(",");
+      if (!bboxCache.has(k)) {
+        const url = `https://api.tomtom.com/traffic/services/5/incidentDetails?key=${TOMTOM_KEY}&bbox=${bb.map((n) => n.toFixed(5)).join(",")}&fields=${encodeURIComponent(fields)}&language=en-GB&timeValidityFilter=present`;
+        bboxCache.set(k, (await getJson(url)).incidents || []);
+      }
+      for (const i of bboxCache.get(k)) raw.set(i.properties?.id, i);
     }
   }
-  return [...found.values()];
+  const found = [];
+  for (const i of raw.values()) {
+    const p = i.properties || {};
+    if (p.magnitudeOfDelay === 0 && ![1, 6, 7, 8].includes(p.iconCategory)) continue;
+    const pts = geomPoints(i.geometry);
+    if (!pts.length) continue;
+    const paths = alts.map((c, idx) => (pts.some((pt) => distToLineM(pt, c) <= BUFFER_M) ? idx : -1)).filter((x) => x >= 0);
+    if (!paths.length) continue;
+    const ref = alts[paths[0]];
+    const near = pts.reduce((a, b) => (distToLineM(b, ref) < distToLineM(a, ref) ? b : a));
+    const cat = CATEGORY[p.iconCategory] || "Dogodek";
+    const desc = (p.events || []).map((e) => e.description).filter(Boolean).join(", ");
+    const place = [p.roadNumbers?.join("/"), p.from && p.to ? `${p.from} → ${p.to}` : p.from].filter(Boolean).join(" ");
+    const delay = p.delay > 60 ? ` (zamuda ~${Math.round(p.delay / 60)} min)` : "";
+    found.push({ id: p.id, lon: near[0], lat: near[1], paths, text: `${cat}${desc && desc !== cat ? ": " + desc : ""}${place ? " – " + place : ""}${delay}` });
+  }
+  return found;
 }
 
 function samplePoints(coords, stepM = 10000) {
@@ -139,26 +153,33 @@ function samplePoints(coords, stepM = 10000) {
 }
 
 // Pretok prometa (kot rdeče črte na Googlu): hitrost vs. prosta hitrost na vzorčnih točkah poti.
-async function fetchSlowTraffic(coords) {
-  const found = [];
-  for (const [lon, lat] of samplePoints(coords)) {
-    try {
-      const j = await getJson(
-        `https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json?key=${TOMTOM_KEY}&point=${lat},${lon}`
-      );
-      const f = j.flowSegmentData;
-      if (!f || !f.freeFlowSpeed) continue;
-      console.log(`flow ${lat.toFixed(3)},${lon.toFixed(3)} ${f.currentSpeed}/${f.freeFlowSpeed} km/h`);
-      if (f.roadClosure || (f.currentSpeed < 0.6 * f.freeFlowSpeed && f.freeFlowSpeed - f.currentSpeed >= 15)) {
-        const extra = Math.max(0, Math.round((f.currentTravelTime - f.freeFlowTravelTime) / 60));
-        found.push({
-          id: `flow-${lat.toFixed(2)},${lon.toFixed(2)}`, lat, lon,
-          text: f.roadClosure ? "Zaprta cesta (pretok)" : `Počasen promet: ${Math.round(f.currentSpeed)} km/h namesto ${Math.round(f.freeFlowSpeed)} km/h${extra ? ` (zamuda ~${extra} min)` : ""}`,
-        });
-      }
-    } catch (e) { console.log("flow napaka", String(e.message).slice(0, 80)); }
+async function fetchSlowTraffic(alts) {
+  const found = new Map();
+  for (const [idx, coords] of alts.entries()) {
+    for (const [lon, lat] of samplePoints(coords)) {
+      const key = `${lat.toFixed(2)},${lon.toFixed(2)}`;
+      if (found.has(key)) { found.get(key).paths.push(idx); continue; }
+      try {
+        if (!flowCache.has(key)) {
+          const j = await getJson(
+            `https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json?key=${TOMTOM_KEY}&point=${lat},${lon}`
+          );
+          flowCache.set(key, j.flowSegmentData || null);
+        }
+        const f = flowCache.get(key);
+        if (!f || !f.freeFlowSpeed) continue;
+        console.log(`flow ${key} ${f.currentSpeed}/${f.freeFlowSpeed} km/h`);
+        if (f.roadClosure || (f.currentSpeed < 0.6 * f.freeFlowSpeed && f.freeFlowSpeed - f.currentSpeed >= 15)) {
+          const extra = Math.max(0, Math.round((f.currentTravelTime - f.freeFlowTravelTime) / 60));
+          found.set(key, {
+            id: `flow-${key}`, lat, lon, paths: [idx],
+            text: f.roadClosure ? "Zaprta cesta (pretok)" : `Počasen promet: ${Math.round(f.currentSpeed)} km/h namesto ${Math.round(f.freeFlowSpeed)} km/h${extra ? ` (zamuda ~${extra} min)` : ""}`,
+          });
+        }
+      } catch (e) { console.log("flow napaka", String(e.message).slice(0, 80)); }
+    }
   }
-  return found;
+  return [...found.values()];
 }
 
 const mapUrl = (e) => `https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lon}`;
@@ -192,9 +213,11 @@ for (const r of routes) {
   const out = { id: r.id, name: r.name, active, events: [], mode: null, error: null };
   try {
     if (!TOMTOM_KEY) throw new Error("Manjka secret TOMTOM_KEY");
-    const { coords } = await routeGeometry(r);
-    const matched = [...(await fetchIncidents(coords)), ...(await fetchSlowTraffic(coords))];
-    out.events = matched.map((e) => ({ id: e.id, text: e.text, lat: e.lat, lon: e.lon }));
+    const { alts } = await routeGeometry(r);
+    const matched = [...(await fetchIncidents(alts)), ...(await fetchSlowTraffic(alts))];
+    for (const e of matched) e.text = pathLabel(e.paths, alts.length) + e.text;
+    out.paths = alts.length;
+    out.events = matched.map((e) => ({ id: e.id, text: e.text, lat: e.lat, lon: e.lon, paths: e.paths }));
     const seen = (state[r.id] ??= {});
     for (const e of matched) {
       if (!seen[e.id]) {

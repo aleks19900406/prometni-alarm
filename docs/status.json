@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T13:11:27.109Z",
+  "updated": "2026-12-03T13:29:01.635Z",
   "routes": [
     {
       "id": "sluzba",
@@ -8,26 +8,91 @@
       "events": [
         {
           "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43249640296051000",
-          "text": "Zastoj: Queuing traffic – 425 Pokopališka Cesta (425) → Cesta Talcev (425) (zamuda ~4 min)",
+          "text": "[Pot 1,2,3] Zastoj: Stationary traffic – 425 Podgorska Cesta (425) → Cesta Talcev (425) (zamuda ~14 min)",
           "lat": 46.3591531379,
-          "lon": 15.104141197,
+          "lon": 15.1041358325,
           "paths": [
-            0
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43261182044025000",
+          "text": "[Pot 1,2,3] Zastoj: Stationary traffic – 4 Velenje (4) → Črnova (4) (zamuda ~2 min)",
+          "lat": 46.3540998389,
+          "lon": 15.1203605149,
+          "paths": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43347744724026000",
+          "text": "[Pot 1,2,3] Zastoj: Queuing traffic – 451/4 Žalec (4) → A1/Žalec (4) (zamuda ~4 min)",
+          "lat": 46.268674156,
+          "lon": 15.1907457028,
+          "paths": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43442963636009000",
+          "text": "[Pot 1,2,3] Zastoj: Queuing traffic – 5 744 (5) → Laško (5) (zamuda ~1 min)",
+          "lat": 46.1570070905,
+          "lon": 15.2320611093,
+          "paths": [
+            0,
+            1,
+            2
           ]
         },
         {
           "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTR43367942836020000",
-          "text": "Zaprta cesta: Closed – Razgledna Ulica (Gasilska Ulica) → Cesta Na Ostrošno (Gasilska Ulica)",
+          "text": "[Pot 3] Zaprta cesta: Closed – Razgledna Ulica (Gasilska Ulica) → Cesta Na Ostrošno (Gasilska Ulica)",
           "lat": 46.2524923889,
           "lon": 15.2520717297,
           "paths": [
-            0
+            2
+          ]
+        },
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43385255404020000",
+          "text": "[Pot 1,3] Zastoj: Queuing traffic – Gregorčičeva Ulica (Ljubljanska Cesta) → Čopova Ulica (Ljubljanska Cesta) (zamuda ~2 min)",
+          "lat": 46.2345363769,
+          "lon": 15.2535885189,
+          "paths": [
+            0,
+            2
+          ]
+        },
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43249640376015000",
+          "text": "[Pot 1,2,3] Zastoj: Stationary traffic – Cesta talcev / Štrbenkova cesta → Velenje (zamuda ~7 min)",
+          "lat": 46.3598464817,
+          "lon": 15.1009949658,
+          "paths": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43393911752034000",
+          "text": "[Pot 3] Zastoj: Stationary traffic – 107 Kidričeva Ulica (107) → Teharje (107) (zamuda ~9 min)",
+          "lat": 46.2347455622,
+          "lon": 15.2886905883,
+          "paths": [
+            2
           ]
         }
       ],
       "mode": null,
       "error": null,
-      "paths": 1
+      "paths": 3
     },
     {
       "id": "rmx7jr5jl",
@@ -36,17 +101,91 @@
       "events": [
         {
           "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43249640296051000",
-          "text": "Zastoj: Queuing traffic – 425 Pokopališka Cesta (425) → Cesta Talcev (425) (zamuda ~4 min)",
+          "text": "[Pot 1,2,3] Zastoj: Stationary traffic – 425 Podgorska Cesta (425) → Cesta Talcev (425) (zamuda ~14 min)",
           "lat": 46.3591531379,
-          "lon": 15.104141197,
+          "lon": 15.1041358325,
           "paths": [
-            0
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43261182044025000",
+          "text": "[Pot 1,2,3] Zastoj: Stationary traffic – 4 Velenje (4) → Črnova (4) (zamuda ~2 min)",
+          "lat": 46.3540998389,
+          "lon": 15.1203605149,
+          "paths": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43347744724026000",
+          "text": "[Pot 1,2,3] Zastoj: Queuing traffic – 451/4 Žalec (4) → A1/Žalec (4) (zamuda ~4 min)",
+          "lat": 46.2682235376,
+          "lon": 15.190658531,
+          "paths": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43442963636009000",
+          "text": "[Pot 1,2,3] Zastoj: Queuing traffic – 5 744 (5) → Laško (5) (zamuda ~1 min)",
+          "lat": 46.1570070905,
+          "lon": 15.2320611093,
+          "paths": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTR43367942836020000",
+          "text": "[Pot 3] Zaprta cesta: Closed – Razgledna Ulica (Gasilska Ulica) → Cesta Na Ostrošno (Gasilska Ulica)",
+          "lat": 46.2524923889,
+          "lon": 15.2520717297,
+          "paths": [
+            2
+          ]
+        },
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43385255404020000",
+          "text": "[Pot 1,3] Zastoj: Queuing traffic – Gregorčičeva Ulica (Ljubljanska Cesta) → Čopova Ulica (Ljubljanska Cesta) (zamuda ~2 min)",
+          "lat": 46.2345363769,
+          "lon": 15.2535885189,
+          "paths": [
+            0,
+            2
+          ]
+        },
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43249640376015000",
+          "text": "[Pot 1,2,3] Zastoj: Stationary traffic – Cesta talcev / Štrbenkova cesta → Velenje (zamuda ~7 min)",
+          "lat": 46.3598464817,
+          "lon": 15.1009949658,
+          "paths": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43393911752034000",
+          "text": "[Pot 3] Zastoj: Stationary traffic – 107 Kidričeva Ulica (107) → Teharje (107) (zamuda ~9 min)",
+          "lat": 46.2347455622,
+          "lon": 15.2886905883,
+          "paths": [
+            2
           ]
         }
       ],
       "mode": null,
       "error": null,
-      "paths": 1
+      "paths": 3
     }
   ]
 }

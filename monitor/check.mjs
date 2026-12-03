@@ -45,18 +45,41 @@ async function geocode(q) {
   return [Number(j[0].lon), Number(j[0].lat)];
 }
 
+const similar = (a, b) => {
+  const pts = a.filter((_, i) => i % Math.max(1, Math.floor(a.length / 40)) === 0);
+  return pts.filter((p) => distToLineM(p, b) < 400).length / pts.length > 0.9;
+};
+
+async function tomtomAlternatives(a, b) {
+  const j = await getJson(
+    `https://api.tomtom.com/routing/1/calculateRoute/${a[1]},${a[0]}:${b[1]},${b[0]}/json?key=${TOMTOM_KEY}&maxAlternatives=3&routeType=fastest&traffic=false`
+  );
+  return (j.routes || []).map((rt) => ({
+    coords: rt.legs.flatMap((l) => l.points.map((p) => [p.longitude, p.latitude])),
+    km: rt.summary.lengthInMeters / 1000,
+    min: Math.round(rt.summary.travelTimeInSeconds / 60),
+  }));
+}
+
 async function routeGeometry(r) {
-  const key = `alt3:${r.from}|${r.to}`;
+  const key = `alt4:${r.from}|${r.to}`;
   if (cache[key]) return cache[key];
   const a = await geocode(r.from);
   await new Promise((s) => setTimeout(s, 1100));
   const b = await geocode(r.to);
-  const j = await getJson(
-    `https://router.project-osrm.org/route/v1/driving/${a.join(",")};${b.join(",")}?overview=full&geometries=geojson&alternatives=3`
-  );
-  const alts = (j.routes || []).slice(0, 3).map((x) => x.geometry.coordinates);
-  if (!alts.length) throw new Error("Pot ni najdena");
-  cache[key] = { alts, from: a, to: b };
+  let cands = [];
+  try { cands = await tomtomAlternatives(a, b); } catch (e) { console.log("TomTom routing napaka", String(e.message).slice(0, 80)); }
+  try {
+    const j = await getJson(
+      `https://router.project-osrm.org/route/v1/driving/${a.join(",")};${b.join(",")}?overview=full&geometries=geojson&alternatives=3`
+    );
+    for (const x of j.routes || []) cands.push({ coords: x.geometry.coordinates, km: x.distance / 1000, min: Math.round(x.duration / 60) });
+  } catch (e) { console.log("OSRM napaka", String(e.message).slice(0, 80)); }
+  const chosen = [];
+  for (const c of cands) if (c.coords.length > 1 && !chosen.some((x) => similar(c.coords, x.coords))) chosen.push(c);
+  const picked = chosen.slice(0, 3);
+  if (!picked.length) throw new Error("Pot ni najdena");
+  cache[key] = { alts: picked.map((c) => c.coords), info: picked.map((c) => ({ km: +c.km.toFixed(1), min: c.min })), from: a, to: b };
   return cache[key];
 }
 
@@ -202,6 +225,8 @@ async function notify(route, ev) {
 }
 
 const results = [];
+const prevPaths = readJson("docs/paths.json", {});
+const pathsOut = {};
 
 for (const r of routes) {
   const active = isActive(r);
@@ -213,7 +238,9 @@ for (const r of routes) {
   const out = { id: r.id, name: r.name, active, events: [], mode: null, error: null };
   try {
     if (!TOMTOM_KEY) throw new Error("Manjka secret TOMTOM_KEY");
-    const { alts } = await routeGeometry(r);
+    const { alts, info, from, to } = await routeGeometry(r);
+    const step = (c) => c.filter((_, i) => i % Math.max(1, Math.ceil(c.length / 400)) === 0 || i === c.length - 1);
+    pathsOut[r.id] = { from, to, info, alts: alts.map((c) => step(c).map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)])) };
     const matched = [...(await fetchIncidents(alts)), ...(await fetchSlowTraffic(alts))];
     for (const e of matched) e.text = pathLabel(e.paths, alts.length) + e.text;
     out.paths = alts.length;
@@ -238,5 +265,8 @@ for (const r of routes) {
 const stable = (o) => JSON.stringify(o);
 const status = { updated: new Date().toISOString(), routes: results };
 if (stable(prevStatus.routes) !== stable(results)) writeJson("docs/status.json", status);
+const mergedPaths = { ...prevPaths, ...pathsOut };
+for (const id of Object.keys(mergedPaths)) if (!routes.some((r) => r.id === id)) delete mergedPaths[id];
+if (stable(mergedPaths) !== stable(prevPaths)) writeJson("docs/paths.json", mergedPaths);
 writeJson("monitor/state.json", state);
 writeJson("monitor/cache.json", cache);

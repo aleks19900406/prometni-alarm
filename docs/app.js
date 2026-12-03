@@ -96,10 +96,18 @@ async function showMap(r, s) {
   map = L.map("map");
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
   try {
-    const a = await geocode(r.from);
-    const b = await geocode(r.to);
-    const j = await (await fetch(`https://router.project-osrm.org/route/v1/driving/${a.join(",")};${b.join(",")}?overview=full&geometries=geojson&alternatives=3`)).json();
-    const alts = j.routes.slice(0, 3);
+    let alts, a, b;
+    let saved = null;
+    try { saved = (await (await fetch("paths.json?_=" + Date.now())).json())[r.id]; } catch {}
+    if (saved && saved.alts?.length) {
+      ({ from: a, to: b } = saved);
+      alts = saved.alts.map((c, i) => ({ geometry: { type: "LineString", coordinates: c }, distance: (saved.info[i]?.km || 0) * 1000, duration: (saved.info[i]?.min || 0) * 60 }));
+    } else {
+      a = await geocode(r.from);
+      b = await geocode(r.to);
+      const j = await (await fetch(`https://router.project-osrm.org/route/v1/driving/${a.join(",")};${b.join(",")}?overview=full&geometries=geojson&alternatives=3`)).json();
+      alts = j.routes.slice(0, 3);
+    }
     const colors = ["#0b5fff", "#2e7d32", "#8e24aa"];
     const group = L.featureGroup().addTo(map);
     [...alts].reverse().forEach((rt, ri) => {

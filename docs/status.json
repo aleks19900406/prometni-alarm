@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T13:29:01.635Z",
+  "updated": "2026-12-03T13:34:39.998Z",
   "routes": [
     {
       "id": "sluzba",
@@ -101,7 +101,7 @@
       "events": [
         {
           "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43249640296051000",
-          "text": "[Pot 1,2,3] Zastoj: Stationary traffic – 425 Podgorska Cesta (425) → Cesta Talcev (425) (zamuda ~14 min)",
+          "text": "[Pot 1,2,3] Zastoj: Stationary traffic – 425 Podgorska Cesta (425) → Cesta Talcev (425) (zamuda ~10 min)",
           "lat": 46.3591531379,
           "lon": 15.1041358325,
           "paths": [
@@ -112,7 +112,7 @@
         },
         {
           "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43261182044025000",
-          "text": "[Pot 1,2,3] Zastoj: Stationary traffic – 4 Velenje (4) → Črnova (4) (zamuda ~2 min)",
+          "text": "[Pot 1,2,3] Zastoj: Stationary traffic – 694/4/425 Kardeljev Trg (4) → Črnova (4) (zamuda ~4 min)",
           "lat": 46.3540998389,
           "lon": 15.1203605149,
           "paths": [
@@ -122,21 +122,28 @@
           ]
         },
         {
-          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43347744724026000",
-          "text": "[Pot 1,2,3] Zastoj: Queuing traffic – 451/4 Žalec (4) → A1/Žalec (4) (zamuda ~4 min)",
-          "lat": 46.2682235376,
-          "lon": 15.190658531,
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43301578052057000",
+          "text": "[Pot 1] Zastoj: Stationary traffic, Roadworks – 4 Velika Pirešica (4) → 429 (4) (zamuda ~3 min)",
+          "lat": 46.3176392247,
+          "lon": 15.1764012489,
           "paths": [
-            0,
-            1,
-            2
+            0
           ]
         },
         {
-          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43442963636009000",
-          "text": "[Pot 1,2,3] Zastoj: Queuing traffic – 5 744 (5) → Laško (5) (zamuda ~1 min)",
-          "lat": 46.1570070905,
-          "lon": 15.2320611093,
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43295807180017000",
+          "text": "[Pot 1] Zastoj: Slow traffic – 4 Vinska Gora (4) → 429 (4) (zamuda ~2 min)",
+          "lat": 46.3246787119,
+          "lon": 15.1838805888,
+          "paths": [
+            0
+          ]
+        },
+        {
+          "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43347744724026000",
+          "text": "[Pot 1,2,3] Zastoj: Queuing traffic – 451/4 Žalec (4) → A1/Žalec (4) (zamuda ~3 min)",
+          "lat": 46.2682235376,
+          "lon": 15.190658531,
           "paths": [
             0,
             1,

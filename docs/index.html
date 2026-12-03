@@ -37,8 +37,9 @@
 <dialog id="routeDlg"><form method="dialog" id="routeForm">
   <h3>Pot</h3>
   <label>Ime (npr. Služba, Domov, Izlet)</label><input type="text" id="rName" required>
-  <label>Od</label><input type="text" id="rFrom" required placeholder="Laško">
-  <label>Do</label><input type="text" id="rTo" required placeholder="Velenje">
+  <label>Od</label><input type="text" id="rFrom" required placeholder="Laško" list="sugg" autocomplete="off">
+  <label>Do</label><input type="text" id="rTo" required placeholder="Velenje" list="sugg" autocomplete="off">
+  <datalist id="sugg"></datalist>
   <label>Dnevi</label>
   <div class="days" id="rDays"></div>
   <label>Od ure</label><input type="time" id="rStart" value="06:00">

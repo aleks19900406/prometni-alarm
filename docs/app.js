@@ -76,6 +76,22 @@ async function save(newRoutes) {
   await load();
 }
 
+let timer;
+function suggest(input) {
+  clearTimeout(timer);
+  const q = input.value.trim();
+  if (q.length < 3) return;
+  timer = setTimeout(async () => {
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=6&addressdetails=0&accept-language=sl&q=${encodeURIComponent(q)}`);
+      const list = await r.json();
+      $("sugg").innerHTML = list.map((p) => `<option value="${esc(p.display_name)}">`).join("");
+    } catch {}
+  }, 500);
+}
+$("rFrom").oninput = (e) => suggest(e.target);
+$("rTo").oninput = (e) => suggest(e.target);
+
 $("add").onclick = () => openRoute(null);
 $("rCancel").onclick = () => $("routeDlg").close();
 $("routeForm").onsubmit = () => {

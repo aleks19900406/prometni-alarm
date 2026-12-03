@@ -5,7 +5,29 @@
       "name": "Služba",
       "from": "Laško",
       "to": "Velenje",
-      "days": [1, 2, 3, 4, 5],
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "start": "06:00",
+      "end": "17:00",
+      "enabled": true
+    },
+    {
+      "id": "rmx7jr5jl",
+      "name": "domov",
+      "from": "velenje",
+      "to": "Taborje_2",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
       "start": "06:00",
       "end": "17:00",
       "enabled": true

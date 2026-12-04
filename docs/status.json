@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T13:34:39.998Z",
+  "updated": "2026-12-04T08:14:16.405Z",
   "routes": [
     {
       "id": "sluzba",
@@ -97,7 +97,7 @@
     {
       "id": "rmx7jr5jl",
       "name": "domov",
-      "active": true,
+      "active": false,
       "events": [
         {
           "id": "TTI-c78cf139-647f-45f0-bf66-b8dbf9238ab1-TTL43249640296051000",

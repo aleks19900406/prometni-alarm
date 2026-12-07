@@ -35,14 +35,16 @@ function render(status) {
     const div = document.createElement("div");
     div.className = "card";
     const days = (r.days || []).map((d) => DAYS[d - 1]).join(", ");
-    const evs = (s.events || []).map((e) => e.lat != null
+    const age = s.checked ? (Date.now() - new Date(s.checked).getTime()) / 60000 : Infinity;
+    const fresh = s.active && age <= 45;
+    const evs = !fresh ? "" : (s.events || []).map((e) => e.lat != null
       ? `<a class="ev" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lon}">${esc(e.text)} <b>📍 Zemljevid</b></a>`
       : `<div class="ev">${esc(e.text)}</div>`).join("");
     div.innerHTML = `<h3>${esc(r.name)} ${r.enabled ? "" : "(izklopljeno)"}</h3>
       <div>${esc(r.from)} → ${esc(r.to)}</div>
       <div class="muted">${days} ${r.start}–${r.end}</div>
       ${s.error ? `<div class="warn">Napaka: ${esc(s.error)}</div>` : ""}
-      ${evs || '<div class="ok muted">Ni znanih zastojev ali nesreč.</div>'}
+      ${fresh ? (evs || '<div class="ok muted">Ni znanih zastojev ali nesreč.</div>') + `<div class="muted">Preverjeno ob ${new Date(s.checked).toLocaleTimeString("sl-SI", { hour: "2-digit", minute: "2-digit" })}</div>` : '<div class="muted">Trenutno ni aktivnega spremljanja (zunaj urnika ali ni svežih podatkov).</div>'}
       <button class="sec" data-id="${r.id}">Uredi</button>
       <button class="sec map">🗺 Prikaži pot</button>`;
     div.querySelector("button").onclick = () => openRoute(r);

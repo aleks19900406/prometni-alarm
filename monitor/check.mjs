@@ -242,14 +242,15 @@ for (const r of routes) {
   const active = isActive(r);
   if (!active && !FORCE) {
     const old = prevStatus.routes.find((x) => x.id === r.id);
-    results.push({ ...(old || { id: r.id, events: [] }), id: r.id, name: r.name, active: false });
+    results.push({ id: r.id, name: r.name, active: false, events: [], paths: old?.paths, error: null });
+    delete state[r.id];
     const key = `${r.from}|${r.to}`;
     if (prevPaths[r.id]?.key !== key) {
       try { await storePaths(r); } catch (e) { console.log("pot ni shranjena:", e.message); }
     }
     continue;
   }
-  const out = { id: r.id, name: r.name, active, events: [], mode: null, error: null };
+  const out = { id: r.id, name: r.name, active, checked: new Date().toISOString(), events: [], mode: null, error: null };
   try {
     if (!TOMTOM_KEY) throw new Error("Manjka secret TOMTOM_KEY");
     const { alts } = await storePaths(r);
@@ -259,7 +260,7 @@ for (const r of routes) {
     out.events = matched.map((e) => ({ id: e.id, text: e.text, lat: e.lat, lon: e.lon, paths: e.paths }));
     const seen = (state[r.id] ??= {});
     for (const e of matched) {
-      if (!seen[e.id]) {
+      if (!seen[e.id] && active) {
         seen[e.id] = Date.now();
         console.log(`NOVO [${r.name}] ${e.text}`);
         if (active) await notify(r, e);
@@ -276,7 +277,7 @@ for (const r of routes) {
 
 const stable = (o) => JSON.stringify(o);
 const status = { updated: new Date().toISOString(), routes: results };
-if (stable(prevStatus.routes) !== stable(results)) writeJson("docs/status.json", status);
+writeJson("docs/status.json", status);
 const mergedPaths = { ...prevPaths, ...pathsOut };
 for (const id of Object.keys(mergedPaths)) if (!routes.some((r) => r.id === id)) delete mergedPaths[id];
 if (stable(mergedPaths) !== stable(prevPaths)) writeJson("docs/paths.json", mergedPaths);

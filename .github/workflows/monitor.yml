@@ -1,9 +1,9 @@
-name: monitor
+﻿name: monitor
 on:
   push:
     paths: ["routes.json"]
   schedule:
-    - cron: "*/10 4-16 * * 1-5"
+    - cron: "7-57/10 4-16 * * 1-5"
   workflow_dispatch:
     inputs:
       force:

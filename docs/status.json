@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T15:25:52.580Z",
+  "updated": "2026-12-09T01:26:25.772Z",
   "routes": [
     {
       "id": "sluzba",
@@ -12,33 +12,10 @@
     {
       "id": "rmx7jr5jl",
       "name": "domov",
-      "active": true,
-      "checked": "2026-12-08T15:25:51.384Z",
-      "events": [
-        {
-          "id": "TTI-bc515601-6837-40c5-b7a5-b8b471fb91ab-TTL43261182044049000",
-          "text": "[Pot 1,2,3] Zastoj: Stationary traffic – 694/4/425 Kardeljev Trg (4) → Črnova (4) (zamuda ~6 min)",
-          "lat": 46.3540998389,
-          "lon": 15.1203605149,
-          "paths": [
-            0,
-            1,
-            2
-          ]
-        },
-        {
-          "id": "TTI-bc515601-6837-40c5-b7a5-b8b471fb91ab-TTL43264067596049000",
-          "text": "[Pot 1] Zastoj: Queuing traffic – 4 Črnova (4) → Velenje (4) (zamuda ~2 min)",
-          "lat": 46.3528325215,
-          "lon": 15.1272859786,
-          "paths": [
-            0
-          ]
-        }
-      ],
-      "mode": null,
-      "error": null,
-      "paths": 3
+      "active": false,
+      "events": [],
+      "paths": 3,
+      "error": null
     }
   ]
 }

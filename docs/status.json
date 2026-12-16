@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T00:14:58.587Z",
+  "updated": "2026-12-16T15:18:37.799Z",
   "routes": [
     {
       "id": "sluzba",
@@ -12,10 +12,46 @@
     {
       "id": "rmx7jr5jl",
       "name": "domov",
-      "active": false,
-      "events": [],
-      "paths": 3,
-      "error": null
+      "active": true,
+      "checked": "2026-12-16T15:18:36.286Z",
+      "events": [
+        {
+          "id": "TTI-c83c8013-654f-4c41-94f5-e0980a58e263-TTL43252525636011000",
+          "text": "[Pot 1,2,3] Zastoj: Stationary traffic – 425 Cesta Talcev (425) → Velenje (425) (zamuda ~3 min)",
+          "lat": 46.3571521908,
+          "lon": 15.1125190768,
+          "paths": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "TTI-c83c8013-654f-4c41-94f5-e0980a58e263-TTL43258296668011000",
+          "text": "[Pot 1,2,3] Zastoj: Stationary traffic – 694 Ljubljanska Cesta (694) → Velenje (694) (zamuda ~4 min)",
+          "lat": 46.356910788,
+          "lon": 15.112739018,
+          "paths": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "TTI-c83c8013-654f-4c41-94f5-e0980a58e263-TTL43261182044017000",
+          "text": "[Pot 1,2,3] Zastoj: Queuing traffic – 694/4/425 Kardeljev Trg (4) → Črnova (4) (zamuda ~4 min)",
+          "lat": 46.3540998389,
+          "lon": 15.1203605149,
+          "paths": [
+            0,
+            1,
+            2
+          ]
+        }
+      ],
+      "mode": null,
+      "error": null,
+      "paths": 3
     }
   ]
 }

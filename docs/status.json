@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T12:58:24.485Z",
+  "updated": "2026-12-28T23:19:23.241Z",
   "routes": [
     {
       "id": "sluzba",
@@ -12,12 +12,10 @@
     {
       "id": "rmx7jr5jl",
       "name": "domov",
-      "active": true,
-      "checked": "2026-12-28T12:58:23.850Z",
+      "active": false,
       "events": [],
-      "mode": null,
-      "error": null,
-      "paths": 3
+      "paths": 3,
+      "error": null
     }
   ]
 }
